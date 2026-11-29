@@ -27,3 +27,7 @@ test('unknown requests ask for clarification and policy questions use a recorded
   const unknown=await runLocalSupport('What is the weather?');assert.equal(unknown.run.outcome,'needs_information');
   const policy=await runLocalSupport('What is the return policy?');assert.equal(policy.run.outcome,'resolved');assert.ok(policy.run.spans.some(step=>step.name==='get_return_policy'));
 });
+test('a delayed-order handoff explains the observed delivery problem',async()=>{
+  const result=await runLocalSupport('My order NS-1002 is late. Can someone help?');
+  assert.equal(result.run.outcome,'escalated');assert.match(result.reply,/NS-1002 is delayed/);assert.match(result.reply,/carrier update is pending/);
+});
