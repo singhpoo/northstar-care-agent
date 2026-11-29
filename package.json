@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "A small tool-using customer service agent instrumented for Signal",
+  "description": "A keyless customer service agent with measured execution telemetry, connected to Signal",
   "scripts": {
     "start": "node server.mjs",
     "chat": "node main.mjs",
     "scenarios": "node main.mjs --scenarios",
     "test": "node --test tests/*.test.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "export:static": "node scripts/export-static.mjs"
   },
   "engines": {
     "node": ">=22"

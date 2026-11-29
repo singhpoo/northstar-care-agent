@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve,extname,sep} from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {runSupport,DEFAULT_MODEL,LOG_PATH} from './agent.mjs';
+import {runSupport,runtimeInfo,LOG_PATH} from './runtime.mjs';
 import {readRuns,safeError} from './signal.mjs';
 
 const port=process.env.PORT===undefined?4174:Number(process.env.PORT),root=fileURLToPath(new URL('./public/',import.meta.url));
@@ -25,11 +25,11 @@ const server=createServer(async(req,res)=>{
       if(!readOrigin){json(res,403,{error:'Origin not allowed.'});return;}
       res.writeHead(204,{...cors,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Content-Type'});res.end();return;
     }
-    if(pathname==='/health'&&req.method==='GET'){json(res,200,{status:'ok',apiKeyConfigured:Boolean(process.env.OPENAI_API_KEY),model:process.env.OPENAI_MODEL||DEFAULT_MODEL});return;}
+    if(pathname==='/health'&&req.method==='GET'){json(res,200,{status:'ok',apiKeyConfigured:Boolean(process.env.OPENAI_API_KEY),...runtimeInfo()});return;}
     if(pathname==='/api/signal'&&req.method==='GET'){
       if(!readOrigin){json(res,403,{error:'Origin not allowed.'});return;}
       const runs=(await readRuns(LOG_PATH)).slice(-2000);
-      json(res,200,{schema:'signal.agent.v1',agent:{name:'Northstar Care',environment:'test',testData:true,description:'Customer service agent · fictional orders, actual execution telemetry',model:process.env.OPENAI_MODEL||DEFAULT_MODEL},runs},cors);return;
+      json(res,200,{schema:'signal.agent.v1',agent:{name:'Northstar Care',environment:'test',testData:true,description:'Keyless customer service agent · fictional orders, actual execution telemetry',...runtimeInfo(),runtime:runtimeInfo().engine,usageApplicable:false},runs},cors);return;
     }
     if(pathname==='/api/chat'&&req.method==='POST'){
       if(origin&&!localOrigins.has(origin)){json(res,403,{error:'Open the local agent app to send a message.'});return;}
@@ -41,7 +41,7 @@ const server=createServer(async(req,res)=>{
       if(session.turns>=10){json(res,409,{error:'Start a new conversation to continue; this test session has reached 10 turns.'});return;}
       active=true;
       try{
-        const result=await runSupport(input.message,{conversationId:id,history:session.history,version:input.version==='v1'?'v1':'v2',fault:input.simulateOutage===true?'order_timeout':null,scenario:input.simulateOutage?'interactive-outage':'interactive'});
+        const result=await runSupport(input.message,{conversationId:id,history:session.history,version:input.version==='v1'?'v1':'v2',fault:input.simulateOutage===true?'order_timeout':null,scenario:typeof input.scenario==='string'&&/^[a-z0-9-]{1,80}$/.test(input.scenario)?input.scenario:input.simulateOutage?'interactive-outage':'interactive'});
         sessions.set(id,{history:result.history,turns:session.turns+1});
         if(sessions.size>100)sessions.delete(sessions.keys().next().value);
         json(res,200,{reply:result.reply,run:result.run,conversationId:id});
