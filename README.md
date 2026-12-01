@@ -64,7 +64,7 @@ The earlier [API access check](captures/access-check.json) remains as historical
 node scripts/export-static.mjs /path/to/signal/dist/care
 ```
 
-This copies only public assets and selects browser execution. Signal and the browser agent must share an origin to share the explicitly selected browser capture source. The standalone Node app uses its HTTP feed instead.
+The export copies the public assets and sets their browser base path to `/care/`. This keeps the agent’s scripts, styles, and Signal link working when a host serves the directory at `/care`. For a different mount point, pass its site path as the argument after the destination directory. Signal and the browser agent share captures on the same origin. The standalone Node app uses its HTTP feed.
 
 For the full test suite, install its SDK test dependencies with `npm ci`, then run `npm test` and `npm run check`. Tests exercise the local workflows with network access forbidden, context retention, policy enforcement, recorder behavior, the local server, CORS, and request validation. Optional SDK-loop tests use explicitly synthetic model fixtures and temporary logs; they make no paid model calls.
 
