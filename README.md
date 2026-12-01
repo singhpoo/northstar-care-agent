@@ -1,5 +1,7 @@
 # Northstar Care
 
+[Try Northstar Care](https://signal-observability.vercel.app/care) · [Open Signal](https://signal-observability.vercel.app/)
+
 A keyless customer service agent with local order, return-policy, refund-draft, and handoff tools. It follows a bounded set of rules and keeps conversation context. It uses no language model and makes no model API calls.
 
 The shop, orders, prompts, and tickets are fictional test data. Tool execution, decisions, timings, retries, and outcomes are captured from actual runs. Refunds are drafts for human review; no money moves and no external support message is sent.
